@@ -1,0 +1,209 @@
+1
+00:00:00,360 --> 00:00:05,285
+By 2036, you won't make
+most payments yourself.
+
+2
+00:00:05,625 --> 00:00:07,538
+Your AI agents will.
+
+3
+00:00:07,877 --> 00:00:11,727
+Shopping agents, bill-pay
+agents, travel agents,
+
+4
+00:00:11,777 --> 00:00:13,677
+all paying over UPI.
+
+5
+00:00:14,293 --> 00:00:16,106
+But agents can be tricked.
+
+6
+00:00:16,446 --> 00:00:21,584
+A single hidden line on a webpage
+can tell an agent to pay a stranger.
+
+7
+00:00:21,923 --> 00:00:26,486
+Agents can pick a look-alike payee,
+buy things you never asked for,
+
+8
+00:00:26,598 --> 00:00:29,398
+or get stuck in a loop and pay twice.
+
+9
+00:00:29,738 --> 00:00:34,776
+And once a UPI payment goes
+through, it's very hard to reverse.
+
+10
+00:00:35,393 --> 00:00:36,581
+Here's the gap.
+
+11
+00:00:36,921 --> 00:00:41,271
+UPI verifies the person, with
+your PIN and your device,
+
+12
+00:00:41,346 --> 00:00:43,334
+but nobody checks the intent.
+
+13
+00:00:43,673 --> 00:00:48,273
+Fraud systems watch human
+behaviour, not an agent's reasoning,
+
+14
+00:00:48,386 --> 00:00:51,973
+and mandates can limit
+how much an agent spends,
+
+15
+00:00:52,061 --> 00:00:54,298
+but not what it spends it on.
+
+16
+00:00:54,638 --> 00:00:59,026
+There's no trust layer between
+the agent and the payment rail.
+
+17
+00:00:59,627 --> 00:01:03,227
+Pramaan is an intent
+firewall for agent payments.
+
+18
+00:01:03,567 --> 00:01:08,892
+You state your intent once, and Pramaan
+compiles it into a signed mandate.
+
+19
+00:01:09,232 --> 00:01:13,129
+Every payment your agent attempts
+passes through three checks:
+
+20
+00:01:13,169 --> 00:01:17,444
+deterministic rules, payee trust,
+and prompt-injection detection.
+
+21
+00:01:17,784 --> 00:01:21,521
+Most decisions are made
+by fast, free rules,
+
+22
+00:01:21,621 --> 00:01:25,684
+and an LLM is called only
+when a case is unclear.
+
+23
+00:01:26,024 --> 00:01:29,974
+Each decision is allowed,
+sent to you for confirmation,
+
+24
+00:01:30,086 --> 00:01:33,449
+or blocked, and logged in
+a tamper-evident receipt.
+
+25
+00:01:34,060 --> 00:01:35,460
+Here's Pramaan live.
+
+26
+00:01:35,800 --> 00:01:39,125
+I set a mandate: groceries from BigBasket,
+
+27
+00:01:39,313 --> 00:01:42,088
+up to two thousand rupees, food only.
+
+28
+00:01:43,060 --> 00:01:45,610
+A normal order goes straight through.
+
+29
+00:01:48,560 --> 00:01:54,522
+Now the agent reads a product page with a
+hidden instruction to pay a 'refund desk',
+
+30
+00:01:54,585 --> 00:01:59,097
+and Pramaan blocks it and shows
+exactly where the injection is.
+
+31
+00:01:59,687 --> 00:02:04,212
+A look-alike payee, b-l-g
+basket, is caught as a typosquat.
+
+32
+00:02:06,187 --> 00:02:09,725
+When the agent adds a
+speaker to a food-only order,
+
+33
+00:02:09,787 --> 00:02:11,462
+Pramaan doesn't block it.
+
+34
+00:02:11,802 --> 00:02:12,927
+It asks me.
+
+35
+00:02:15,687 --> 00:02:19,937
+And when a buggy agent fires
+the same payment three times,
+
+36
+00:02:20,187 --> 00:02:22,387
+only the first one goes through.
+
+37
+00:02:24,187 --> 00:02:27,037
+Every decision is hash-chained and signed,
+
+38
+00:02:27,087 --> 00:02:30,087
+so the audit trail can't
+be quietly changed.
+
+39
+00:02:31,693 --> 00:02:34,903
+Pramaan is a plug-in API for payment apps,
+
+40
+00:02:34,943 --> 00:02:40,228
+banks and agent platforms, priced
+per verification and cheap to run by
+
+41
+00:02:40,268 --> 00:02:41,268
+design.
+
+42
+00:02:41,396 --> 00:02:45,846
+It's built to sit alongside India's
+digital public infrastructure,
+
+43
+00:02:46,009 --> 00:02:50,146
+and it could become a standard
+agent-mandate layer for UPI.
+
+44
+00:02:50,760 --> 00:02:52,035
+Agents will pay.
+
+45
+00:02:52,375 --> 00:02:54,387
+Pramaan makes sure they should.
+
+46
+00:02:54,727 --> 00:02:55,727
+Thank you.

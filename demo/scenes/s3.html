@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  .title { left: 120px; top: 135px; }
+  .col { top: 250px; width: 800px; height: 240px; padding: 28px 34px; }
+  .tag { display: inline-block; font-weight: 900; font-size: 24px; letter-spacing: .08em; border: 4px solid var(--ink); border-radius: 10px; padding: 4px 14px; margin-bottom: 14px; }
+  .chips { display: flex; gap: 16px; margin-top: 18px; }
+  .neq { left: 770px; top: 520px; width: 380px; text-align: center; font-size: 46px; font-weight: 900; }
+  .strike { position: absolute; left: 6%; right: 6%; top: 50%; height: 8px; background: #b0102a; border-radius: 4px; }
+  .rows { left: 120px; top: 620px; display: flex; flex-direction: column; gap: 22px; }
+  .row { display: flex; align-items: center; gap: 22px; width: 1680px; padding: 16px 26px; font-size: 32px; font-weight: 800; }
+  .row .x { width: 54px; height: 54px; border-radius: 12px; background: var(--block); font-size: 32px; flex: none; }
+  .gap { left: 120px; top: 640px; width: 1680px; height: 280px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: var(--paper2); }
+  .node { width: 300px; height: 150px; font-size: 38px; font-weight: 900; }
+  .hole { flex: 1; margin: 0 36px; height: 120px; border: 6px dashed #b0102a; border-radius: 22px; display: grid; place-items: center; font-size: 40px; font-weight: 900; color: #b0102a; background: rgba(255,138,138,.18); }
+  .hide { animation: fadeout .4s ease both; }
+</style></head>
+<body><div class="stage">
+  <div class="brand a-fade" data-at="0"><div class="logo">प्र</div>Pramaan <span class="sub">· the gap</span></div>
+  <div class="abs title a-up" data-at="s0"><p class="h1">The gap</p></div>
+
+  <div class="abs card col a-left" data-at="s1" style="left:120px;background:#e6fbe9">
+    <span class="tag" style="background:var(--mint)">TODAY ✓</span>
+    <p class="h2">UPI verifies the <span class="mark" style="background:var(--mint)">PERSON</span></p>
+    <div class="chips"><span class="pill">🔢 PIN</span><span class="pill">📱 Device</span></div>
+  </div>
+  <div class="abs card col a-right" data-at="s1+3.6" style="left:1000px;background:#ffe1e1">
+    <span class="tag" style="background:var(--block)">MISSING ✕</span>
+    <p class="h2">Nobody verifies the <span class="mark" style="background:var(--block)">INTENT</span></p>
+    <p class="p" style="margin-top:12px;color:var(--ink)">What did the human actually ask for?</p>
+  </div>
+  <div class="abs neq a-pop" data-at="s1+4.8"><span style="position:relative">PIN = permission<span class="strike a-draw" data-at="s1+5.4"></span></span><div class="p" style="color:#b0102a;font-size:30px;font-weight:900">PIN ≠ permission</div></div>
+
+  <!-- rows (sentence 2) then the missing-layer diagram (sentence 3) -->
+  <div class="abs rows">
+    <div class="card row a-up" data-at="s2,s3-0.4" style="animation-name:up,fadeout;animation-duration:.6s,.4s;animation-fill-mode:both,forwards"><div class="tile x">✕</div>Fraud checks watch user behaviour, not agent reasoning</div>
+    <div class="card row a-up" data-at="s2+5.6,s3-0.4" style="animation-name:up,fadeout;animation-duration:.6s,.4s;animation-fill-mode:both,forwards"><div class="tile x">✕</div>Mandates cap amounts, not purpose</div>
+  </div>
+  <div class="abs card gap a-up" data-at="s3">
+    <div class="tile node" style="background:var(--lilac)">🤖 Agent</div>
+    <div class="hole a-pop" data-at="s3+0.8">? no trust layer here</div>
+    <div class="tile node" style="background:var(--ink);color:#fff">UPI rail</div>
+  </div>
+</div>
+<script src="common.js"></script></body></html>

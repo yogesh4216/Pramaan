@@ -223,3 +223,5 @@ tests/                  pytest: scenarios, ledger/tamper, rules, LLM path (stubb
 ```
 
 See also: [IMPACT.md](IMPACT.md) (the impact case) and [DEMO_SCRIPT.md](DEMO_SCRIPT.md) (a 90-second recording script).
+
+**Demo video:** [`demo/pramaan_demo.mp4`](demo/pramaan_demo.mp4) (2:57, 1080p, voiceover + burned-in subtitles; [`.srt`](demo/pramaan_demo.srt), [script](demo/script.md)). Rebuild it end to end with `./demo/build.sh`. It needs ffmpeg and Google Chrome, and it records the real app live for the demo section.

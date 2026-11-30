@@ -1,0 +1,57 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  .head { left: 0; right: 0; top: 128px; text-align: center; }
+  .phone { left: 760px; top: 250px; width: 400px; height: 680px; border-radius: 56px; padding: 26px; background: #fff; }
+  .notch { width: 130px; height: 26px; background: var(--ink); border-radius: 0 0 16px 16px; margin: -26px auto 26px; }
+  .upi-row { display: flex; align-items: center; justify-content: space-between; font-weight: 900; font-size: 24px; }
+  .payee { margin-top: 30px; text-align: center; }
+  .avatar { width: 108px; height: 108px; margin: 0 auto 18px; border-radius: 26px; background: var(--mint); font-size: 52px; }
+  .amt { font-size: 66px; font-weight: 900; letter-spacing: -.03em; margin-top: 22px; text-align: center; }
+  .paybtn { position: absolute; left: 26px; right: 26px; bottom: 34px; height: 104px; background: var(--yellow); font-size: 40px; font-weight: 900; border-radius: 22px; }
+  .success { position: absolute; inset: 0; border-radius: 51px; background: var(--mint); display: grid; place-items: center; text-align: center; }
+  .tick { width: 190px; height: 190px; border-radius: 50%; background: #fff; border: 6px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); display: grid; place-items: center; font-size: 120px; font-weight: 900; margin: 0 auto 26px; }
+  .robot { left: 400px; top: 470px; width: 230px; height: 230px; font-size: 128px; background: var(--lilac); border-radius: 36px; }
+  .robot-label { left: 400px; top: 730px; width: 230px; text-align: center; font-weight: 900; font-size: 30px; }
+  .finger { left: 940px; top: 1000px; font-size: 92px; filter: drop-shadow(4px 4px 0 rgba(0,0,0,.25)); }
+  .tap { animation: tap 1.5s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes tap { 0% { opacity: 0; transform: translate(-380px, -190px); } 25% { opacity: 1; } 70% { opacity: 1; transform: translate(0, -230px); } 82% { transform: translate(6px, -216px) scale(.92); } 100% { opacity: 0; transform: translate(0, -230px); } }
+  .agents { left: 1290px; top: 300px; display: flex; flex-direction: column; gap: 34px; }
+  .agent { display: flex; align-items: center; gap: 18px; width: 440px; font-size: 34px; font-weight: 900; padding: 20px 24px; border-radius: 22px; }
+  .agent .ico { width: 70px; height: 70px; border-radius: 16px; font-size: 38px; flex: none; }
+  .upi { left: 1500px; top: 800px; width: 230px; height: 104px; background: var(--ink); color: #fff; font-size: 44px; font-weight: 900; border-radius: 22px; }
+  .conn { left: 1600px; top: 736px; width: 6px; height: 62px; background: var(--ink); }
+</style></head>
+<body><div class="stage">
+  <div class="brand a-fade" data-at="0"><div class="logo">प्र</div>Pramaan <span class="sub">· BUILD 2036</span></div>
+  <div class="abs head a-up" data-at="s0"><p class="h1">By 2036, <span class="mark">AI agents</span> will pay on your behalf.</p></div>
+
+  <div class="abs tile robot a-left" data-at="s1-0.5">🤖</div>
+  <div class="abs robot-label a-fade" data-at="s1-0.2">Your agent</div>
+
+  <div class="abs card phone a-up" data-at="s0+0.5">
+    <div class="notch"></div>
+    <div class="upi-row"><span>UPI</span><span>₹ · 9:41</span></div>
+    <div class="payee">
+      <div class="tile avatar">🛒</div>
+      <div class="h3">BigBasket</div>
+      <div class="p" style="font-size:24px">bigbasket@okicici</div>
+      <div class="amt">₹1,450</div>
+    </div>
+    <div class="tile paybtn a-press" data-at="s1+1.15">Pay</div>
+    <div class="success a-pop" data-at="s1+1.4">
+      <div><div class="tick">✓</div><div class="h3">Payment<br>successful</div>
+      <div class="p" style="margin-top:12px;color:#1d3b26">Paid by your agent</div></div>
+    </div>
+  </div>
+  <div class="abs finger tap" data-at="s1">👆</div>
+
+  <div class="abs agents">
+    <div class="card agent a-right" data-at="s2"><div class="tile ico" style="background:var(--yellow)">🛒</div>Shopping agent</div>
+    <div class="card agent a-right" data-at="s2+1.0"><div class="tile ico" style="background:var(--pink)">🧾</div>Bill-pay agent</div>
+    <div class="card agent a-right" data-at="s2+2.0"><div class="tile ico" style="background:var(--sky)">✈️</div>Travel agent</div>
+  </div>
+  <div class="abs conn a-fade" data-at="s2+3.4"></div>
+  <div class="abs tile upi a-pop" data-at="s2+3.5">UPI</div>
+</div>
+<script src="common.js"></script></body></html>

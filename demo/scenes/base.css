@@ -1,0 +1,53 @@
+/* Shared look for the animated scenes — the same neo-brutalist language as the Pramaan dashboard. */
+:root {
+  --paper: #fff6e5; --paper2: #fffaf0; --card: #fff; --ink: #141414; --muted: #55524b;
+  --yellow: #ffd23f; --pink: #ff7aa8; --lilac: #b8a6ff; --mint: #8fe3a6; --sky: #8fd3ff;
+  --allow: #8fe3a6; --step: #ffd23f; --block: #ff8a8a;
+  --bw: 5px; --sh: 9px 9px 0 var(--ink); --sh-sm: 5px 5px 0 var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+body {
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(20,20,20,.10) 2px, transparent 2px); background-size: 34px 34px;
+  color: var(--ink); font-family: "Inter", -apple-system, "SF Pro Display", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; position: relative;
+}
+/* the bottom 130 px are reserved for burned-in subtitles */
+.stage { position: absolute; left: 0; top: 0; width: 1920px; height: 950px; }
+.abs { position: absolute; }
+.card { background: var(--card); border: var(--bw) solid var(--ink); border-radius: 26px; box-shadow: var(--sh); }
+.tile { display: grid; place-items: center; border: var(--bw) solid var(--ink); border-radius: 22px; box-shadow: var(--sh-sm); }
+.pill { display: inline-flex; align-items: center; gap: 12px; border: 4px solid var(--ink); border-radius: 999px; padding: 10px 24px; font-weight: 900; background: var(--card); box-shadow: 4px 4px 0 var(--ink); }
+.h1 { font-size: 76px; font-weight: 900; letter-spacing: -.03em; line-height: 1.05; margin: 0; }
+.h2 { font-size: 52px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; margin: 0; }
+.h3 { font-size: 36px; font-weight: 900; letter-spacing: -.01em; line-height: 1.15; margin: 0; }
+.p  { font-size: 30px; font-weight: 700; line-height: 1.3; color: var(--muted); margin: 0; }
+.mark { background: var(--yellow); border-radius: 10px; padding: 0 12px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.08); }
+.brand { position: absolute; left: 60px; top: 46px; display: flex; align-items: center; gap: 16px; font-weight: 900; font-size: 28px; }
+.brand .logo { width: 56px; height: 56px; border-radius: 14px; background: var(--yellow); border: 4px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); display: grid; place-items: center; font-size: 26px; }
+.brand .sub { font-weight: 700; color: var(--muted); font-size: 22px; }
+.arrow { height: 0; border-top: 6px solid var(--ink); position: relative; }
+.arrow::after { content: ""; position: absolute; right: -4px; top: -15px; border: 12px solid transparent; border-left: 18px solid var(--ink); }
+
+/* animation vocabulary (timed by data-at) */
+.a-up    { animation: up .65s cubic-bezier(.2,1.25,.4,1) both; }
+.a-pop   { animation: pop .55s cubic-bezier(.2,1.6,.4,1) both; }
+.a-fade  { animation: fade .5s ease both; }
+.a-left  { animation: fromleft .7s cubic-bezier(.2,1.1,.3,1) both; }
+.a-right { animation: fromright .7s cubic-bezier(.2,1.1,.3,1) both; }
+.a-draw  { animation: draw .55s ease-out both; transform-origin: left center; }
+.a-stamp { animation: stamp .45s cubic-bezier(.2,1.8,.4,1) both; }
+.a-press { animation: press .35s ease both; }
+@keyframes up { from { opacity: 0; transform: translateY(46px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fromleft { from { opacity: 0; transform: translateX(-120px); } to { opacity: 1; transform: none; } }
+@keyframes fromright { from { opacity: 0; transform: translateX(120px); } to { opacity: 1; transform: none; } }
+@keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes stamp { from { opacity: 0; transform: scale(2.2) rotate(-14deg); } to { opacity: 1; transform: scale(1) rotate(-8deg); } }
+@keyframes press { 0% { transform: none; box-shadow: var(--sh-sm); } 50% { transform: translate(5px,5px); box-shadow: 0 0 0 var(--ink); } 100% { transform: none; box-shadow: var(--sh-sm); } }
+@keyframes scan { from { top: 0; } to { top: calc(100% - 10px); } }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes glow { 0%,100% { box-shadow: var(--sh); } 50% { box-shadow: 9px 9px 0 var(--ink), 0 0 0 14px rgba(255,210,63,.55); } }
