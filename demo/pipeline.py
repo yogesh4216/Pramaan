@@ -204,17 +204,38 @@ def synth(text, base: Path):
     return wav, engine, bounds
 
 
+def utterances(scene):
+    """One continuous take per scene (per step in the live demo) so the voice flows like real speech:
+    intonation and pauses run across sentence boundaries instead of resetting on every clip."""
+    if scene["kind"] == "app":
+        return [(st["id"], st["vo"]) for st in scene["steps"]]
+    return [(None, scene["vo"])]
+
+
 def stage_tts():
     (B / "audio").mkdir(parents=True, exist_ok=True)
     out = []
     for sc in SCENES:
-        for k, (step, text) in enumerate(sentences(sc)):
+        for k, (step, sents) in enumerate(utterances(sc)):
+            text = " ".join(sents)
             wav, engine, bounds = synth(text, B / "audio" / f"{sc['id']}_{k:02d}")
             dur = ffprobe_duration(wav)
-            out.append({"scene": sc["id"], "step": step, "k": k, "text": text, "wav": str(wav.relative_to(B)),
-                        "dur": dur, "engine": engine, "bounds": bounds})
+            out.append({"scene": sc["id"], "step": step, "k": k, "text": text, "sentences": sents,
+                        "wav": str(wav.relative_to(B)), "dur": dur, "engine": engine, "bounds": bounds})
             print(f"  {sc['id']}#{k} {dur:5.2f}s [{engine}] {text[:60]}")
     save("tts.json", out)
+
+
+def place(u, start):
+    """Place an utterance at scene time `start`; derive per-sentence starts + word times (scene-relative)."""
+    wt = word_times(u["text"], u["bounds"], u["dur"])
+    sents, i = [], 0
+    for text in u["sentences"]:
+        n = len(text.split())
+        words = [(w, round(start + a, 4), round(start + b, 4)) for w, (a, b) in wt[i:i + n]]
+        sents.append({"text": text, "start": words[0][1], "words": words})
+        i += n
+    return {"wav": u["wav"], "start": round(start, 4), "dur": u["dur"]}, sents
 
 
 # --------------------------------------------------------------------------------------
@@ -224,29 +245,25 @@ def stage_timeline():
     tts = load("tts.json")
     scenes, t_global = [], 0.0
     for sc in SCENES:
-        clips = [c for c in tts if c["scene"] == sc["id"]]
-        placed = []
+        utts = [u for u in tts if u["scene"] == sc["id"]]
+        placed, sents, steps = [], [], []
         if sc["kind"] == "app":
-            t, steps = 0.0, []
+            t = 0.0
             for st in sc["steps"]:
                 s0 = t
-                t += LEAD
-                for c in [c for c in clips if c["step"] == st["id"]]:
-                    placed.append({**c, "start": round(t, 4)})
-                    t += c["dur"] + GAP
-                t = t - GAP + TAIL
-                t = max(t, s0 + st["min"])
+                u = next(u for u in utts if u["step"] == st["id"])
+                p, ss = place(u, s0 + LEAD)
+                placed.append(p), sents.extend(ss)
+                t = max(s0 + LEAD + u["dur"] + TAIL, s0 + st["min"])
                 steps.append({"id": st["id"], "start": round(s0, 4), "dur": round(t - s0, 4)})
             dur = t
         else:
-            t, steps = LEAD, []
-            for c in clips:
-                placed.append({**c, "start": round(t, 4)})
-                t += c["dur"] + GAP
-            dur = t - GAP + (1.2 if sc is SCENES[-1] else TAIL)   # hold the closing card a beat
+            p, ss = place(utts[0], LEAD)
+            placed.append(p), sents.extend(ss)
+            dur = LEAD + utts[0]["dur"] + (1.2 if sc is SCENES[-1] else TAIL)   # hold the closing card a beat
         n = frames_for(dur)
         scenes.append({"id": sc["id"], "title": sc["title"], "kind": sc["kind"], "offset": round(t_global, 4),
-                       "frames": n, "dur": n / FPS, "sentences": placed, "steps": steps})
+                       "frames": n, "dur": n / FPS, "utterances": placed, "sentences": sents, "steps": steps})
         t_global += n / FPS
     tl = {"fps": FPS, "total": round(t_global, 4), "scenes": scenes}
     save("timeline.json", tl)
@@ -282,7 +299,7 @@ def stage_audio():
     total_n = round(tl["total"] * SR)
     pcm = bytearray(total_n * 2)
     for s in tl["scenes"]:
-        for c in s["sentences"]:
+        for c in s["utterances"]:
             with wave.open(str(B / c["wav"])) as w:
                 data = w.readframes(w.getnframes())
             pos = round((s["offset"] + c["start"]) * SR) * 2
@@ -691,12 +708,11 @@ def wrap(text, width=42):
 
 
 def build_cues(tl):
-    tts = {(c["scene"], c["k"]): c for c in load("tts.json")}
     cues = []
     for s in tl["scenes"]:
         for c in s["sentences"]:
-            base = s["offset"] + c["start"]
-            wt = word_times(c["text"], tts[(c["scene"], c["k"])]["bounds"], c["dur"])
+            base = s["offset"]
+            wt = [(w, (a, b)) for w, a, b in c["words"]]
             cur = []
             for idx, (w, (a, b)) in enumerate(wt):
                 cand = cur + [(w, base + a, base + b)]
