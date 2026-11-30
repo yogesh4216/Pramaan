@@ -10,6 +10,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ICON = { pass: "✓", warn: "!", fail: "✕", info: "i", skip: "–" };
 const LABEL = { ALLOW: "ALLOW", STEP_UP: "STEP-UP", BLOCK: "BLOCK", USER_APPROVED: "APPROVED", USER_DECLINED: "DECLINED" };
 const COLOR = { ALLOW: "var(--allow)", STEP_UP: "var(--step)", BLOCK: "var(--block)" };
+const FILL = { ALLOW: "var(--allow-bg)", STEP_UP: "var(--step-bg)", BLOCK: "var(--block-bg)" };
 
 const state = { config: null, scenarios: [], intent: "", mandate: null, decisions: [], selected: null, busy: false, requests: {} };
 
@@ -107,8 +108,8 @@ function renderScenarios() {
     .map((s, i) => {
       const exp = s.expected[s.expected.length - 1];
       const expTxt = s.expected.length > 1 ? s.expected.map((e) => LABEL[e][0]).join("·") : LABEL[exp];
-      return `<button class="scn" data-id="${s.id}" style="border-left:3px solid ${COLOR[exp]}" title="Expected: ${expTxt}">
-        <div class="t"><span class="n">${i + 1}</span> ${s.emoji} ${esc(s.title)}</div>
+      return `<button class="scn" data-id="${s.id}" style="--tab:${FILL[exp]}" title="Expected: ${expTxt}">
+        <div class="t"><span class="ico">${s.emoji}</span><span><span class="n">${i + 1}</span> ${esc(s.title)}</span></div>
         <div class="b">${esc(s.blurb)}</div></button>`;
     })
     .join("");
@@ -174,12 +175,11 @@ function layerStatus(d, layer) {
 function gauge(score, decision) {
   const r = 70, c = Math.PI * r, f = Math.max(0.02, score / 100) * c;
   return `<svg viewBox="0 0 170 100">
-    <path d="M15 90 A70 70 0 0 1 155 90" fill="none" stroke="#1f2635" stroke-width="13" stroke-linecap="round"/>
-    <path class="g-arc" d="M15 90 A70 70 0 0 1 155 90" fill="none" stroke="${COLOR[decision]}" stroke-width="13" stroke-linecap="round"
-      stroke-dasharray="${f} ${c}" style="filter: drop-shadow(0 0 6px ${COLOR[decision]})"/>
-    <line x1="${15 + 0.35 * 140}" y1="96" x2="${15 + 0.35 * 140}" y2="84" stroke="#2a3346"/>
-    <line x1="${15 + 0.8 * 140}" y1="96" x2="${15 + 0.8 * 140}" y2="84" stroke="#2a3346"/>
-  </svg><div class="score"><b class="num" style="color:${COLOR[decision]}">${score}</b><span>risk / 100</span></div>`;
+    <path d="M15 90 A70 70 0 0 1 155 90" fill="none" stroke="#141414" stroke-width="19" stroke-linecap="round"/>
+    <path d="M15 90 A70 70 0 0 1 155 90" fill="none" stroke="#fffaf0" stroke-width="13" stroke-linecap="round"/>
+    <path class="g-arc" d="M15 90 A70 70 0 0 1 155 90" fill="none" stroke="${FILL[decision]}" stroke-width="13" stroke-linecap="round"
+      stroke-dasharray="${f} ${c}"/>
+  </svg><div class="score"><b class="num">${score}</b><span>risk / 100</span></div>`;
 }
 
 function highlight(text, spans, field) {
@@ -342,7 +342,7 @@ async function refreshReceipts(verify = null) {
         <div class="r1"><span><b>#${r.index}</b> <span class="tag ${b.decision}">${LABEL[b.decision] || b.decision}</span>
           <span class="muted"> ${inr(b.amount)} → ${esc(b.payee_vpa)}</span></span>
           <span>${verify ? (cls === "bad" ? "✕" : cls === "after-bad" ? "⚠" : "✓") : ""}</span></div>
-        ${b.note ? `<div style="color:#fda4af;font-size:11.5px;margin-top:3px">✎ ${esc(b.note)}</div>` : ""}
+        ${b.note ? `<div class="note">✎ ${esc(b.note)}</div>` : ""}
         <div class="r2">hash ${short(r.hash, 16)} · prev ${short(r.prev_hash, 10)}<br/>sig ${short(r.signature, 22)} · mandate ${short(r.mandate_hash, 8)}</div></li>`;
     })
     .join("");
@@ -415,7 +415,7 @@ async function boot() {
   $("#intent").value = sc.intent;
   $("#pill-llm").innerHTML = config.llm_enabled
     ? `<span class="dot"></span>Intent judge: ${esc(config.llm_model)} (ambiguous cases only)`
-    : `<span class="dot" style="background:#60a5fa;box-shadow:0 0 8px #60a5fa"></span>Intent judge: offline heuristic`;
+    : `<span class="dot" style="background:var(--info-bg)"></span>Intent judge: offline heuristic`;
   $("#pill-key").textContent = `🔑 ${config.signing_key_id}`;
   renderScenarios();
   renderFeed();
