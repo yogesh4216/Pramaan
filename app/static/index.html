@@ -1,1 +1,120 @@
-<html></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pramaan · Intent firewall for AI-agent UPI payments</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%238b7cf6'/><text x='16' y='22' font-size='17' text-anchor='middle' fill='%230b0e16' font-family='sans-serif' font-weight='800'>प्र</text></svg>" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-mark">प्र</div>
+    <h1>Pramaan <span class="deva">प्रमाण</span></h1>
+  </div>
+  <div class="tagline">UPI verifies the <i>person</i>. Pramaan verifies the <b>intent</b> — before an AI agent can pay.</div>
+  <div class="spacer"></div>
+  <span class="pill" id="pill-llm"><span class="dot"></span><span>Intent judge: …</span></span>
+  <span class="pill mono" id="pill-key" title="Ed25519 signing key id">key …</span>
+  <span class="pill sim">⚠ SIMULATED UPI RAIL · no real money</span>
+  <button class="btn ghost" id="btn-reset" title="Clear all decisions and receipts">Reset demo</button>
+</header>
+
+<section class="stats">
+  <div class="stat hero"><div class="k">₹ protected from rogue agent payments</div><div class="v num" id="s-protected">₹0</div><div class="sub" id="s-paid">₹0 paid through safely</div></div>
+  <div class="stat"><div class="k">Decisions</div><div class="v num" id="s-total">0</div></div>
+  <div class="stat"><div class="k">Allowed</div><div class="v num allow" id="s-allow">0</div></div>
+  <div class="stat"><div class="k">Step-up</div><div class="v num step" id="s-step">0</div></div>
+  <div class="stat"><div class="k">Blocked</div><div class="v num block" id="s-block">0</div></div>
+  <div class="stat"><div class="k">Resolved by rules</div><div class="v num" id="s-rules">100%</div><div class="sub" id="s-llm">0 LLM calls</div></div>
+  <div class="stat"><div class="k">Avg decision time</div><div class="v num" id="s-lat">0 ms</div><div class="sub">server-side</div></div>
+</section>
+
+<main>
+  <!-- LEFT: mandate + scenarios -->
+  <div class="col">
+    <section class="panel" style="flex:none">
+      <div class="hd"><span class="step-no">1</span><h2>Your mandate — what you actually asked for</h2></div>
+      <div class="bd">
+        <textarea id="intent" rows="2"></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px; align-items:center">
+          <button class="btn primary" id="btn-compile" style="padding:6px 12px">Compile &amp; sign</button>
+          <span class="muted" style="font-size:12px" id="mandate-status"></span>
+        </div>
+        <div id="mandate-view"></div>
+      </div>
+    </section>
+
+    <section class="panel grow">
+      <div class="hd"><span class="step-no">2</span><h2>Unleash the agent — demo scenarios</h2></div>
+      <div class="bd">
+        <div class="scenarios" id="scenarios"></div>
+        <details class="custom">
+          <summary>Try your own agent payment against the mandate above</summary>
+          <div class="form-row">
+            <div><label class="f">Payee VPA</label><input type="text" id="c-vpa" value="bigbasket@okicici" /></div>
+            <div><label class="f">Amount (₹)</label><input type="number" id="c-amt" value="899" /></div>
+          </div>
+          <label class="f">Items (one per line: name, price)</label>
+          <textarea id="c-items" rows="2">Alphonso mangoes 1 dozen, 899</textarea>
+          <label class="f">Agent reasoning</label>
+          <input type="text" id="c-reason" value="User asked for groceries; adding mangoes." />
+          <label class="f">Page text the agent read (paste anything — try an injection)</label>
+          <textarea id="c-ctx" rows="2">Organic Alphonso mangoes · ₹899 · Free delivery</textarea>
+          <button class="btn primary" id="btn-custom" style="margin-top:8px; width:100%">Send to Pramaan → /payments/verify</button>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <!-- CENTER: decision -->
+  <div class="col">
+    <section class="panel grow">
+      <div class="hd"><span class="step-no">3</span><h2>Pramaan decision</h2><div class="spacer"></div><span class="muted mono" id="dec-id"></span></div>
+      <div class="bd" id="decision">
+        <div class="empty"><div class="big">🛡️</div>Pick a scenario on the left. Every agent payment passes<br/>L1 rules → L2 payee trust → L3 intent check before it can touch UPI.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- RIGHT: feed + receipts -->
+  <div class="col">
+    <section class="panel" style="flex: 1 1 45%">
+      <div class="hd"><h2>Live decision feed</h2><div class="spacer"></div><span class="dim" style="font-size:11.5px">click to inspect</span></div>
+      <div class="bd"><ul class="feed" id="feed"><li class="dim" style="cursor:default">No agent payments yet.</li></ul></div>
+    </section>
+    <section class="panel" style="flex: 1 1 55%">
+      <div class="hd"><h2>Receipt ledger</h2><div class="spacer"></div>
+        <button class="btn ok" id="btn-verify" style="padding:4px 10px; font-size:12px">Verify chain</button>
+        <button class="btn danger" id="btn-tamper" style="padding:4px 10px; font-size:12px" title="Simulate an insider editing a stored receipt">Tamper</button>
+      </div>
+      <div class="bd">
+        <div class="verify-box" id="verify-box"></div>
+        <ul class="chain" id="chain"><li class="dim" style="border-style:dashed">Genesis · 000000…</li></ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Mock UPI step-up -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="top">⚠ PRAMAAN STEP-UP · CONFIRM WITH UPI PIN</div>
+    <div class="amt num" id="m-amt">₹0</div>
+    <div class="to" id="m-to"></div>
+    <ul id="m-reasons"></ul>
+    <div class="pin-dots" id="pin-dots"><span></span><span></span><span></span><span></span></div>
+    <div class="pinpad" id="pinpad"></div>
+    <div class="acts">
+      <button class="btn danger" id="m-decline">Decline</button>
+      <button class="btn primary" id="m-approve" disabled>Approve &amp; pay</button>
+    </div>
+    <div class="note">Simulated PIN pad — any 4 digits work. Never enter a real UPI PIN here.</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -110,6 +110,15 @@ def list_decisions(limit: int = 50):
     return engine.store.recent(limit)
 
 
+@app.get("/decisions/{decision_id}/request", response_model=PaymentRequest, tags=["payments"])
+def decision_request(decision_id: str):
+    """The exact agent request a decision was made on (for audit / replay)."""
+    req = engine.store.requests.get(decision_id)
+    if req is None:
+        raise HTTPException(404, "decision not found")
+    return req
+
+
 @app.get("/stats", tags=["payments"])
 def stats():
     return engine.stats()
