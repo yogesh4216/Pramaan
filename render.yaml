@@ -1,0 +1,15 @@
+# Render Blueprint — New + → Blueprint → pick this repo.
+services:
+  - type: web
+    name: pramaan
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ANTHROPIC_API_KEY   # optional; leave blank for offline heuristic mode
+        sync: false
+      - key: PRAMAAN_SIGNING_KEY # optional; stable Ed25519 seed (base64, 32 bytes)
+        sync: false
+      - key: PRAMAAN_DEMO_MODE
+        value: "1"

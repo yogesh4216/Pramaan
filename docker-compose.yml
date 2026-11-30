@@ -1,0 +1,17 @@
+services:
+  pramaan:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Optional — without a key the offline heuristic intent judge is used.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      PRAMAAN_LLM: ${PRAMAAN_LLM:-auto}
+      PRAMAAN_SIGNING_KEY: ${PRAMAAN_SIGNING_KEY:-}
+      PRAMAAN_DEMO_MODE: ${PRAMAAN_DEMO_MODE:-1}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
