@@ -2,7 +2,7 @@
 
 > **UPI checks who is paying. Pramaan checks that the AI agent paying on your behalf is doing what you asked.**
 
-*BUILD 2036 · TiE Global Summit 2026 · Frontier 03: Digital Infrastructure*
+*BUILD 2036 · TiE Global Summit 2026 · Frontier 03: Digital Infrastructure* · Code: https://github.com/yogesh4216/Pramaan
 
 AI agents (shopping, bill-pay and travel agents) are starting to start UPI payments for people. These agents can be prompt-injected by a web page, can pay a look-alike payee, can drift beyond what the user asked for, or can get stuck in a loop and pay twice. A UPI PIN proves that the person is present. It does not prove that this payment is what the person meant.
 
@@ -140,21 +140,15 @@ def pay_via_pramaan(mandate_id, payee_vpa, amount, items, reasoning, pages_read,
 
 ### Render (free tier, Docker)
 
-1. Push this repo to GitHub:
-   ```bash
-   git remote add origin https://github.com/<you>/pramaan.git
-   ```
-   ```bash
-   git push -u origin master
-   ```
-2. In the [Render dashboard](https://dashboard.render.com), click **New + → Blueprint**, pick the repo, then **Apply**. Render reads `render.yaml`, which sets up a free Docker web service with health check `/health`.
+1. The code lives at **https://github.com/yogesh4216/Pramaan** (branch `master`). To deploy a fork instead, push it to your own GitHub repo first.
+2. In the [Render dashboard](https://dashboard.render.com), click **New + → Blueprint**, pick `yogesh4216/Pramaan`, then **Apply**. Render reads `render.yaml`, which sets up a free Docker web service with health check `/health`.
    *Manual alternative:* **New + → Web Service** → the repo → Runtime **Docker** → Instance type **Free** → Health check path `/health` → **Create Web Service**.
 3. Optional: under **Environment**, add `ANTHROPIC_API_KEY` (LLM tier) and `PRAMAAN_SIGNING_KEY` (stable signing key). The app reads `$PORT` automatically.
 4. Open `https://pramaan-<id>.onrender.com`. Free instances sleep when idle and take roughly a minute to wake, so open the URL about a minute before you present.
 
 ### Railway
 
-1. [railway.com](https://railway.com) → **New Project → Deploy from GitHub repo** → select the repo. Railway reads `railway.json` and builds the `Dockerfile`.
+1. [railway.com](https://railway.com) → **New Project → Deploy from GitHub repo** → select `yogesh4216/Pramaan`. Railway reads `railway.json` and builds the `Dockerfile`.
 2. **Settings → Networking → Generate Domain**.
 3. Optional: under **Variables**, add `ANTHROPIC_API_KEY` and `PRAMAAN_SIGNING_KEY`.
 
