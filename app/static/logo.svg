@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pramaan">
+  <rect x="3" y="3" width="54" height="54" rx="14" fill="#141414" transform="translate(4 4)"/>
+  <rect x="3" y="3" width="54" height="54" rx="14" fill="#ffd23f" stroke="#141414" stroke-width="4"/>
+  <path d="M30 11 L45 16.5 V28.5 C45 38.5 38.5 45 30 48.5 C21.5 45 15 38.5 15 28.5 V16.5 Z" fill="#fff" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M21 29 L27.5 35.5 L49.5 11" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
