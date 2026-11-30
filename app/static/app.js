@@ -369,7 +369,8 @@ async function boot() {
   $("#pill-key").textContent = `🔑 ${config.signing_key_id}`;
   renderScenarios();
   renderFeed();
-  if (decisions.length) showDecision(decisions[0]);
+  const linked = decisions.find((d) => "#" + d.decision_id === location.hash); // deep-link: /#dec_xxx
+  if (decisions.length) showDecision(linked || decisions[0]);
   await compileMandate(sc.intent);
   await refreshSide();
 
