@@ -1,4 +1,4 @@
-# Pramaan (प्रमाण): an intent firewall for AI-agent UPI payments
+# Pramaan: an intent firewall for AI-agent UPI payments
 
 > **UPI checks who is paying. Pramaan checks that the AI agent paying on your behalf is doing what you asked.**
 

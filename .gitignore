@@ -7,3 +7,10 @@ __pycache__/
 .DS_Store
 .claude/
 demo/build/
+pitch/slide-*.jpg
+pitch/qa*.jpg
+pitch/s13-*.jpg
+pitch/template-thumbs*.jpg
+pitch/img/*.png
+!pitch/img/logo.png
+!pitch/img/qr_*.png
