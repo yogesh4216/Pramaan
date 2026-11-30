@@ -13,8 +13,58 @@ const COLOR = { ALLOW: "var(--allow)", STEP_UP: "var(--step)", BLOCK: "var(--blo
 
 const state = { config: null, scenarios: [], intent: "", mandate: null, decisions: [], selected: null, busy: false, requests: {} };
 
-async function api(path, opts = {}) {
-  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+/* Auth: when the server sets PRAMAAN_API_KEYS / PRAMAAN_DEMO_TOKEN, ask once and keep it
+   in this browser's localStorage. Nothing is embedded in the page. */
+const CRED = { api_key_required: ["pramaan_api_key", "This Pramaan server requires an API key (one of PRAMAAN_API_KEYS)."],
+               demo_token_required: ["pramaan_demo_token", "Reset and Tamper are protected. Enter the demo token (PRAMAAN_DEMO_TOKEN)."] };
+const asking = {};
+
+function headersFor(path) {
+  const h = { "Content-Type": "application/json" };
+  const key = localStorage.getItem("pramaan_api_key");
+  if (key) h["Authorization"] = "Bearer " + key;
+  const tok = localStorage.getItem("pramaan_demo_token");
+  if (tok && path.startsWith("/demo/")) h["X-Demo-Token"] = tok;
+  return h;
+}
+
+function askFor(kind) {
+  // one dialog per credential, even if several requests hit 401 at once
+  if (!asking[kind]) {
+    asking[kind] = new Promise((resolve) => {
+      const [storeKey, label] = CRED[kind];
+      const modal = $("#cred-modal"), input = $("#cred-input");
+      if (!modal || !input) { delete asking[kind]; resolve(false); return; } // fail closed, never hang
+      $("#cred-label").textContent = label;
+      input.value = "";
+      modal.classList.add("open");
+      setTimeout(() => input.focus(), 50);
+      const done = (ok) => {
+        const v = input.value.trim();
+        modal.classList.remove("open");
+        $("#cred-save").onclick = $("#cred-cancel").onclick = input.onkeydown = null;
+        if (ok && v) localStorage.setItem(storeKey, v);
+        delete asking[kind];
+        resolve(!!(ok && v));
+      };
+      $("#cred-save").onclick = () => done(true);
+      $("#cred-cancel").onclick = () => done(false);
+      input.onkeydown = (e) => { if (e.key === "Enter") done(true); if (e.key === "Escape") done(false); };
+    });
+  }
+  return asking[kind];
+}
+
+async function api(path, opts = {}, attempt = 0) {
+  const res = await fetch(path, { ...opts, headers: headersFor(path) });
+  if (res.status === 401 && attempt < 2) {
+    const detail = (await res.json().catch(() => ({}))).detail;
+    if (CRED[detail]) {
+      localStorage.removeItem(CRED[detail][0]); // stored value (if any) was wrong
+      if (await askFor(detail)) return api(path, opts, attempt + 1);
+    }
+    throw new Error(detail === "demo_token_required" ? "demo token required" : "API key required");
+  }
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   return res.json();
 }
@@ -383,10 +433,10 @@ async function boot() {
       await refreshReceipts();
       $("#verify-box").className = "verify-box";
       toast(`✎ Insider silently rewrote receipt #${t.index} to ALLOW. Now hit “Verify chain”.`, 3500);
-    } catch { toast("Run a scenario first — nothing to tamper with yet."); }
+    } catch (e) { toast(/409/.test(e.message) ? "Run a scenario first — nothing to tamper with yet." : "⚠ " + esc(e.message)); }
   };
   $("#btn-reset").onclick = async () => {
-    await api("/demo/reset", { method: "POST" });
+    try { await api("/demo/reset", { method: "POST" }); } catch (e) { toast("⚠ " + esc(e.message)); return; }
     state.decisions = []; state.requests = {}; state.selected = null; shownProtected = 0;
     renderFeed();
     $("#decision").innerHTML = '<div class="empty"><div class="big">🛡️</div>Demo reset. Pick a scenario.</div>';

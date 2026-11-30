@@ -9,6 +9,8 @@ services:
       PRAMAAN_LLM: ${PRAMAAN_LLM:-auto}
       PRAMAAN_SIGNING_KEY: ${PRAMAAN_SIGNING_KEY:-}
       PRAMAAN_DEMO_MODE: ${PRAMAAN_DEMO_MODE:-1}
+      PRAMAAN_DEMO_TOKEN: ${PRAMAAN_DEMO_TOKEN:-}
+      PRAMAAN_API_KEYS: ${PRAMAAN_API_KEYS:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 15s

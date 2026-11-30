@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import threading
 import time
+from contextlib import contextmanager
 
 from . import rail
 from .ledger import Ledger, Signer
@@ -26,6 +28,18 @@ class Engine:
         self.signer = Signer()
         self.ledger = Ledger(self.signer)
         self.store = Store()
+        self._locks: dict[str, threading.Lock] = {}
+        self._locks_guard = threading.Lock()
+
+    @contextmanager
+    def _mandate_lock(self, mandate_id: str):
+        """Serialise all decisions on one mandate so the read-history → decide → record
+        sequence is atomic. Without this, parallel duplicates or parallel spends can all
+        pass the duplicate/budget checks before any of them is recorded."""
+        with self._locks_guard:
+            lock = self._locks.setdefault(mandate_id, threading.Lock())
+        with lock:
+            yield
 
     def reset(self) -> None:
         self.store.reset()
@@ -42,10 +56,14 @@ class Engine:
 
     # ---------------- payments ----------------
     def verify(self, req: PaymentRequest) -> DecisionOut:
-        t0 = time.perf_counter()
-        m = self.store.mandates.get(req.mandate_id)
-        if m is None:
+        if req.mandate_id not in self.store.mandates:
             raise KeyError(req.mandate_id)
+        with self._mandate_lock(req.mandate_id):
+            return self._verify_locked(req)
+
+    def _verify_locked(self, req: PaymentRequest) -> DecisionOut:
+        t0 = time.perf_counter()
+        m = self.store.mandates[req.mandate_id]
         now = utcnow()
         history = self.store.mandate_history(m.mandate_id)
 
@@ -129,6 +147,13 @@ class Engine:
         d = self.store.decisions.get(decision_id)
         if d is None:
             raise KeyError(decision_id)
+        with self._mandate_lock(d.mandate_id):
+            return self._confirm_locked(d, approve)
+
+    def _confirm_locked(self, d: DecisionOut, approve: bool) -> DecisionOut:
+        decision_id = d.decision_id
+        if approve and self.store.mandates[d.mandate_id].status != "active":
+            raise ValueError("Mandate was revoked — this payment can no longer be approved.")
         if d.status != "PENDING_USER":
             raise ValueError(f"Decision is {d.status}, not awaiting confirmation.")
         m = self.store.mandates[d.mandate_id]

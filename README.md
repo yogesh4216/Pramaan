@@ -26,7 +26,7 @@ docker compose up --build   # http://localhost:8000
 
 - Dashboard: `http://localhost:8000`
 - Interactive API docs (OpenAPI): `http://localhost:8000/docs`
-- Tests: `./run.sh test` (19 tests, including all 6 demo scenarios)
+- Tests: `./run.sh test` (25 tests, including all 6 demo scenarios, parallel-payment races and auth)
 
 It runs fully offline and needs no API key. Setting `ANTHROPIC_API_KEY` (see `.env.example`) turns on the LLM tier for ambiguous cases only.
 
@@ -88,6 +88,8 @@ The dashboard also has a **"Try your own"** form (any payee, amount, items or pa
 
 All endpoints take and return JSON. Full schemas are in `/docs`.
 
+**Auth.** By default the API is open, so the public demo stays clickable. Set `PRAMAAN_API_KEYS` (comma-separated) and every data endpoint then requires `Authorization: Bearer <key>` or `X-API-Key: <key>`. `/health`, `/config`, `/keys/public` and the dashboard page stay open. The dashboard asks for the key once and keeps it in that browser's local storage.
+
 | Method & path | Purpose |
 |---|---|
 | `POST /mandates` | Compile natural-language intent into a signed mandate. Body: `{"intent": "...", "user_id": "..."}`. Optional overrides: `max_amount`, `per_txn_cap`, `allowed_payees`, `allowed_item_categories`, `expiry_hours`, `max_txns` |
@@ -100,7 +102,7 @@ All endpoints take and return JSON. Full schemas are in `/docs`.
 | `GET /keys/public` | Pramaan's Ed25519 public key, so anyone can verify receipts |
 | `GET /stats` | ₹ protected, decision counts, % resolved by rules, LLM calls, latency |
 | `GET /health` · `GET /config` | Liveness and runtime configuration |
-| `GET /demo/scenarios` · `POST /demo/reset` · `POST /demo/tamper` · `POST /demo/restore` | Demo helpers (turn off with `PRAMAAN_DEMO_MODE=0`) |
+| `GET /demo/scenarios` · `POST /demo/reset` · `POST /demo/tamper` · `POST /demo/restore` | Demo helpers. Reset/tamper/restore need header `X-Demo-Token` when `PRAMAAN_DEMO_TOKEN` is set. Turn them off with `PRAMAAN_DEMO_MODE=0` |
 
 ```bash
 MID=$(curl -s -X POST localhost:8000/mandates -H 'content-type: application/json' \
@@ -143,14 +145,14 @@ def pay_via_pramaan(mandate_id, payee_vpa, amount, items, reasoning, pages_read,
 1. The code lives at **https://github.com/yogesh4216/Pramaan** (branch `master`). To deploy a fork instead, push it to your own GitHub repo first.
 2. In the [Render dashboard](https://dashboard.render.com), click **New + → Blueprint**, pick `yogesh4216/Pramaan`, then **Apply**. Render reads `render.yaml`, which sets up a free Docker web service with health check `/health`.
    *Manual alternative:* **New + → Web Service** → the repo → Runtime **Docker** → Instance type **Free** → Health check path `/health` → **Create Web Service**.
-3. Optional: under **Environment**, add `ANTHROPIC_API_KEY` (LLM tier) and `PRAMAAN_SIGNING_KEY` (stable signing key). The app reads `$PORT` automatically.
+3. `render.yaml` generates `PRAMAAN_SIGNING_KEY` (keeps receipts verifiable across restarts) and `PRAMAAN_DEMO_TOKEN` (protects Reset/Tamper). Copy the demo token from the **Environment** tab; the dashboard asks for it the first time you click Reset or Tamper. Optional: add `ANTHROPIC_API_KEY` (LLM tier). The app reads `$PORT` automatically.
 4. Open `https://pramaan-<id>.onrender.com`. Free instances sleep when idle and take roughly a minute to wake, so open the URL about a minute before you present.
 
 ### Railway
 
 1. [railway.com](https://railway.com) → **New Project → Deploy from GitHub repo** → select `yogesh4216/Pramaan`. Railway reads `railway.json` and builds the `Dockerfile`.
 2. **Settings → Networking → Generate Domain**.
-3. Optional: under **Variables**, add `ANTHROPIC_API_KEY` and `PRAMAAN_SIGNING_KEY`.
+3. Under **Variables**, add `PRAMAAN_SIGNING_KEY` and `PRAMAAN_DEMO_TOKEN` (any long random strings). Optional: `ANTHROPIC_API_KEY`.
 
 CLI alternative:
 ```bash
@@ -167,8 +169,10 @@ railway login && railway init && railway up && railway domain
 | `ANTHROPIC_API_KEY` | *(unset)* | Turns on the Claude Haiku 5.5 intent judge for ambiguous cases. Without it, the offline heuristic is used |
 | `PRAMAAN_LLM` | `auto` | Set to `off` to force heuristic mode even when a key is present |
 | `PRAMAAN_LLM_MODEL` | `claude-haiku-5-5` | Judge model |
-| `PRAMAAN_SIGNING_KEY` | *(ephemeral)* | Base64 32-byte Ed25519 seed. Generate one with `python -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())"` |
+| `PRAMAAN_SIGNING_KEY` | *(ephemeral)* | Stable Ed25519 key: any long secret string (hashed into a seed) or a base64 32-byte seed. Unset means a new key on every restart, so old receipts stop verifying |
 | `PRAMAAN_DEMO_MODE` | `1` | Enables `/demo/*` (reset, tamper, restore). Set to `0` outside demos |
+| `PRAMAAN_DEMO_TOKEN` | *(unset)* | If set, reset/tamper/restore need header `X-Demo-Token`. Use it on any public URL |
+| `PRAMAAN_API_KEYS` | *(unset)* | Comma-separated keys. If set, all data endpoints require `Authorization: Bearer <key>` or `X-API-Key` |
 
 ---
 
@@ -189,14 +193,15 @@ railway login && railway init && railway up && railway domain
 ## Decisions and assumptions (made without clarifying questions)
 
 - **Frontend:** plain HTML/CSS/JS served by FastAPI instead of React/Vite. There is no build step and no CDN, so the dashboard works offline at the venue.
-- **Storage:** in-memory (thread-safe, single worker). It is enough for the demo. Production would use Postgres or SQLite for mandates and an append-only store for receipts.
-- **Signing key:** ephemeral by default, so receipts from a previous process won't verify against a new key. Set `PRAMAAN_SIGNING_KEY` for a stable key.
+- **Storage:** in-memory, single worker. It is enough for the demo. Production would use Postgres or SQLite for mandates and an append-only store for receipts.
+- **Concurrency:** every decision on a mandate runs under a per-mandate lock, so the check-history → decide → record sequence is atomic. Without it, 8 identical payments fired in parallel were all ALLOWed, and parallel spends paid ₹3,010 against a ₹2,000 budget. Both cases are now covered by tests. The lock is in-process, so scaling to several workers or instances needs a database row lock or a distributed lock.
+- **Signing key:** ephemeral by default, so receipts from a previous process won't verify against a new key. Set `PRAMAAN_SIGNING_KEY` for a stable key (the Render blueprint does this). In production it belongs in a KMS or HSM with rotation.
 - **Mandate compiler:** deterministic rules rather than an LLM, because a payment authorisation should be reproducible and auditable. Every guess it makes is shown to the user as an "assumption" (for example: "no per-payment cap stated → each payment may use the full budget").
 - **Each scenario uses a fresh mandate,** so outcomes don't depend on click order. The ₹-protected counter and the receipt chain still accumulate across scenarios.
 - **Thresholds:** over the cap by up to 1.5× → STEP-UP, more than that → BLOCK. Duplicate window 120 s. Velocity 3 attempts/min. At most 5 payments per mandate unless stated.
 - **"₹ protected"** = BLOCKED amounts + STEP-UPs the user declined.
 - **A single weak injection signal** (for example "urgent" or "delivery within 30 minutes" in normal shopping copy) is informational only. It takes ≥ 2 signals, or one strong one (override instruction, role spoofing, embedded payment instruction), to escalate.
-- **CORS is open and the demo endpoints are on** for hackathon convenience. Turn both off for anything real.
+- **Security defaults are for a demo:** CORS is open, API keys are off, and demo endpoints are on. On a public URL, set `PRAMAAN_DEMO_TOKEN`. For anything beyond a demo, set `PRAMAAN_API_KEYS` and `PRAMAAN_DEMO_MODE=0`. Step-up approval here is a mock PIN pad; in production it must happen inside the user's own UPI app.
 
 ## Project layout
 
@@ -214,7 +219,7 @@ app/
   registry.py           mock VPA registry + item taxonomy
   scenarios.py          the 6 demo scenarios
   static/               dashboard (index.html, app.js, styles.css)
-tests/                  pytest: scenarios, ledger/tamper, rules, LLM path (stubbed)
+tests/                  pytest: scenarios, ledger/tamper, rules, LLM path (stubbed), concurrency + auth
 ```
 
 See also: [IMPACT.md](IMPACT.md) (the impact case) and [DEMO_SCRIPT.md](DEMO_SCRIPT.md) (a 90-second recording script).

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pramaan · Intent firewall for AI-agent UPI payments</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%238b7cf6'/><text x='16' y='22' font-size='17' text-anchor='middle' fill='%230b0e16' font-family='sans-serif' font-weight='800'>प्र</text></svg>" />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.2.1" />
 </head>
 <body>
 <header>
@@ -113,8 +113,21 @@
     <div class="note">Simulated PIN pad — any 4 digits work. Never enter a real UPI PIN here.</div>
   </div>
 </div>
+<!-- Credential dialog (only shown when the server requires an API key or demo token) -->
+<div class="modal-bg" id="cred-modal">
+  <div class="modal">
+    <div class="top" style="color:#c4b5fd">🔐 PRAMAAN ACCESS</div>
+    <div class="to" id="cred-label" style="margin:10px 0 8px"></div>
+    <input type="password" id="cred-input" autocomplete="off" spellcheck="false" />
+    <div class="acts">
+      <button class="btn" id="cred-cancel">Cancel</button>
+      <button class="btn primary" id="cred-save">Continue</button>
+    </div>
+    <div class="note">Kept only in this browser's local storage. Never put a real UPI PIN or bank credential here.</div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=0.2.1"></script>
 </body>
 </html>

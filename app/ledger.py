@@ -12,7 +12,9 @@ Altering any field of any receipt breaks its own hash, and every later
 from __future__ import annotations
 
 import base64
+import binascii
 import copy
+import hashlib
 import os
 import threading
 
@@ -26,13 +28,15 @@ GENESIS = "0" * 64
 
 
 class Signer:
-    """Holds the Pramaan Ed25519 key. Set PRAMAAN_SIGNING_KEY (base64 32-byte seed)
-    for a stable key across restarts; otherwise an ephemeral key is generated."""
+    """Holds the Pramaan Ed25519 key. Set PRAMAAN_SIGNING_KEY for a stable key across
+    restarts: either a base64 32-byte seed, or any secret string (hashed into a seed).
+    Unset → an ephemeral key is generated (receipts stop verifying after a restart).
+    Production: keep this key in a KMS/HSM instead of an environment variable."""
 
     def __init__(self) -> None:
-        seed_b64 = os.getenv("PRAMAAN_SIGNING_KEY", "").strip()
-        if seed_b64:
-            self._key = Ed25519PrivateKey.from_private_bytes(base64.b64decode(seed_b64))
+        secret = os.getenv("PRAMAAN_SIGNING_KEY", "").strip()
+        if secret:
+            self._key = Ed25519PrivateKey.from_private_bytes(_seed_from(secret))
             self.ephemeral = False
         else:
             self._key = Ed25519PrivateKey.generate()
@@ -51,6 +55,16 @@ class Signer:
             return True
         except (InvalidSignature, ValueError):
             return False
+
+
+def _seed_from(secret: str) -> bytes:
+    try:
+        raw = base64.b64decode(secret, validate=True)
+        if len(raw) == 32:
+            return raw
+    except (binascii.Error, ValueError):
+        pass
+    return hashlib.sha256(b"pramaan-signing-key/v1:" + secret.encode("utf-8")).digest()
 
 
 def receipt_hash(prev_hash: str, mandate_hash: str, body: dict) -> str:

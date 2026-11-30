@@ -9,7 +9,11 @@ services:
     envVars:
       - key: ANTHROPIC_API_KEY   # optional; leave blank for offline heuristic mode
         sync: false
-      - key: PRAMAAN_SIGNING_KEY # optional; stable Ed25519 seed (base64, 32 bytes)
+      - key: PRAMAAN_SIGNING_KEY # stable Ed25519 key across restarts (Render generates one)
+        generateValue: true
+      - key: PRAMAAN_DEMO_TOKEN  # protects reset/tamper; read it in the Environment tab
+        generateValue: true
+      - key: PRAMAAN_API_KEYS    # optional, comma-separated; leave blank for a clickable public demo
         sync: false
       - key: PRAMAAN_DEMO_MODE
         value: "1"
